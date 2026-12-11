@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assim Seja Dindim</title>
+    <style>
+        /* Reset e configurações globais */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            padding-bottom: 105px; /* Espaço para a barra fixa inferior */
+        }
+
+        /* Cabeçalho com gradiente dinâmico */
+        header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            text-align: center;
+            padding: 26px 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s ease;
+        }
+
+        header h1 {
+            font-size: 1.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Container principal responsivo */
+        .main-wrapper {
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .secao-categoria {
+            margin-bottom: 32px;
+        }
+
+        .titulo-categoria {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e0e6ed;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Grade responsiva: 1 coluna no celular, 2 no computador */
+        .grid-sabores {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .grid-sabores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Cartão de cada sabor */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-sabor h3 {
+            font-size: 1.12rem;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        /* Estilo elegante para o tipo do dindim (Tradicional, Fruta, Polpa...) */
+        .info-sabor .tipo {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            background-color: #f1f5f9;
+            padding: 3px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.2px;
+        }
+
+        /* Controles de quantidade */
+        .controles {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-qtd {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-qtd:active:not(:disabled) {
+            transform: scale(0.9);
+        }
+
+        .btn-qtd.menos {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+
+        /* Estado visual sutil quando atinge o limite do estoque ou zero */
+        .btn-qtd:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .qtd-numero {
+            font-size: 1.15rem;
+            font-weight: bold;
+            min-width: 24px;
+            text-align: center;
+            color: #1e293b;
+            user-select: none;
+        }
+
+        /* Barra inferior fixa */
+        .barra-finalizar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .resumo-total {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .resumo-total span {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .resumo-total strong {
+            font-size: 1.3rem;
+            color: #2c3e50;
+        }
+
+        .btn-whatsapp {
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-whatsapp:hover:not(:disabled) {
+            background-color: #20bd5a;
+        }
+
+        .btn-whatsapp:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn-whatsapp:disabled {
+            background-color: #cbd5e1;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="cabecalho">
+        <h1>Assim Seja Dindim</h1>
+    </header>
+
+    <main class="main-wrapper">
+        <!-- Bloco 1: Dindins de R$ 1,50 (130g) -->
+        <section class="secao-categoria">
+            <h2 class="titulo-categoria">Dindim R$ 1,50 - 130g</h2>
+            <div class="grid-sabores" id="lista-150"></div>
+        </section>
+
+        <!-- Bloco 2: Dindins de R$ 1,00 (90g) -->
+        <section class="secao-categoria">
+            <h2 class="titulo-categoria">Dindim R$ 1,00 - 90g</h2>
+            <div class="grid-sabores" id="lista-100"></div>
+        </section>
+    </main>
+
+    <div class="barra-finalizar">
+        <div class="resumo-total">
+            <span id="total-itens">0 itens selecionados</span>
+            <strong id="valor-total">R$ 0,00</strong>
+        </div>
+        <button class="btn-whatsapp" id="btn-concluir" onclick="enviarPedido()" disabled>
+            Concluir Pedido
+        </button>
+    </div>
+
+    <script>
+        // =====================================================================
+        // --- CONFIGURAÇÕES (EDITE APENAS AQUI OS SEUS DADOS E SABORES) ---
+        // =====================================================================
+
+        // Número do WhatsApp com DDI (55) + DDD (85) + Número
+        const MEU_WHATSAPP = "5585996539211";
+
+        // Lista simplificada de sabores (lembre-se sempre da vírgula após cada linha):
+        const cardapio = [
+            { sabor: "Azul", preco: 1.00, tipo: "Tradicional", estoque: 16 },
+            { sabor: "Banana", preco: 1.00, tipo: "Tradicional", estoque: 4 },
+            { sabor: "Chiclete", preco: 1.00, tipo: "Tradicional", estoque: 9 },
+            { sabor: "Chocolate", preco: 1.00, tipo: "Tradicional", estoque: 15 },
+            { sabor: "Chocolate Branco", preco: 1.00, tipo: "Tradicional", estoque: 16 },
+            { sabor: "Maracujá", preco: 1.00, tipo: "Tradicional", estoque: 20 },
+            { sabor: "Milho", preco: 1.00, tipo: "Tradicional", estoque: 21 },
+            { sabor: "Morango", preco: 1.00, tipo: "Tradicional", estoque: 15 },
+            { sabor: "Verde", preco: 1.00, tipo: "Tradicional", estoque: 16 },
+            { sabor: "Amendoim", preco: 1.50, tipo: "Amendoim", estoque: 13 },
+            { sabor: "Banana com Farinha Láctea", preco: 1.50, tipo: "Farinha Láctea", estoque: 7 },
+            { sabor: "Caju", preco: 1.50, tipo: "Polpa", estoque: 13 },
+            { sabor: "Castanha", preco: 1.50, tipo: "Castanha", estoque: 7 },
+            { sabor: "Goiaba", preco: 1.50, tipo: "Polpa", estoque: 14 },
+            { sabor: "Manga", preco: 1.50, tipo: "Polpa", estoque: 13 }
+        ];
+
+        // =====================================================================
+        // --- LÓGICA DO SISTEMA (NÃO PRECISA ALTERAR) ---
+        // =====================================================================
+
+        // Ordena o cardápio em ordem alfabética (respeitando acentos em português)
+        const cardapioOrdenado = [...cardapio].sort((a, b) =>
+            a.sabor.localeCompare(b.sabor, 'pt-BR')
+        );
+
+        // Array paralelo com a quantidade selecionada de cada item ordenado
+        const quantidades = new Array(cardapioOrdenado.length).fill(0);
+
+        // Variáveis de controle para o clique contínuo (pressionar e segurar)
+        let holdDelayTimer = null;
+        let holdIntervalTimer = null;
+
+        // Gera duas cores vibrantes aleatórias para o gradiente do cabeçalho
+        function aplicarCorAleatoriaCabecalho() {
+            const matiz1 = Math.floor(Math.random() * 360);
+            const matiz2 = (matiz1 + 45) % 360;
+
+            const cor1 = `hsl(${matiz1}, 80%, 48%)`;
+            const cor2 = `hsl(${matiz2}, 80%, 45%)`;
+
+            document.getElementById('cabecalho').style.background =
+                `linear-gradient(135deg, ${cor1}, ${cor2})`;
+        }
+
+        // Formata número para exibição na página (R$ 0,00)
+        function formatarMoedaPagina(valor) {
+            return valor.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        // Formata número para mensagem do WhatsApp sem o cifrão $ (RS 0,00)
+        function formatarMoedaWhatsApp(valor) {
+            const numero = valor.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            return `RS ${numero}`;
+        }
+
+        // Para qualquer repetição automática ao soltar o botão
+        function pararContagemContinua() {
+            if (holdDelayTimer) {
+                clearTimeout(holdDelayTimer);
+                holdDelayTimer = null;
+            }
+            if (holdIntervalTimer) {
+                clearInterval(holdIntervalTimer);
+                holdIntervalTimer = null;
+            }
+        }
+
+        // Inicia clique único + repetição contínua ao segurar o botão
+        function iniciarContagemContinua(indice, mudanca) {
+            pararContagemContinua();
+
+            // Executa imediatamente no primeiro toque/clique
+            const conseguiuAlterar = alterarQuantidade(indice, mudanca);
+            if (!conseguiuAlterar) return;
+
+            // Aguarda 350ms e começa a incrementar/decrementar a cada 100ms
+            holdDelayTimer = setTimeout(() => {
+                holdIntervalTimer = setInterval(() => {
+                    const continuou = alterarQuantidade(indice, mudanca);
+                    // Se atingiu o estoque ou 0, pausa automaticamente
+                    if (!continuou) {
+                        pararContagemContinua();
+                    }
+                }, 100);
+            }, 350);
+        }
+
+        // Configura eventos de mouse e toque para segurar os botões - e +
+        function configurarEventosBotao(botao, indice, mudanca) {
+            // Mouse (computador)
+            botao.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return; // Apenas botão esquerdo
+                iniciarContagemContinua(indice, mudanca);
+            });
+            botao.addEventListener('mouseup', pararContagemContinua);
+            botao.addEventListener('mouseleave', pararContagemContinua);
+
+            // Touch (celular/tablet)
+            botao.addEventListener('touchstart', (e) => {
+                e.preventDefault(); // Evita disparar mouse events duplicados ou zoom
+                iniciarContagemContinua(indice, mudanca);
+            }, { passive: false });
+            botao.addEventListener('touchend', pararContagemContinua);
+            botao.addEventListener('touchcancel', pararContagemContinua);
+
+            // Suporte de acessibilidade via teclado (Enter ou Espaço)
+            botao.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    alterarQuantidade(indice, mudanca);
+                }
+            });
+        }
+
+        // Cria o elemento HTML de cada card de sabor
+        function criarCardHTML(item, indice) {
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'info-sabor';
+
+            const titulo = document.createElement('h3');
+            titulo.textContent = item.sabor;
+
+            const badgeTipo = document.createElement('span');
+            badgeTipo.className = 'tipo';
+            badgeTipo.textContent = item.tipo;
+
+            infoDiv.appendChild(titulo);
+            infoDiv.appendChild(badgeTipo);
+
+            const controlesDiv = document.createElement('div');
+            controlesDiv.className = 'controles';
+
+            const btnMenos = document.createElement('button');
+            btnMenos.type = 'button';
+            btnMenos.className = 'btn-qtd menos';
+            btnMenos.id = `btn-menos-${indice}`;
+            btnMenos.textContent = '-';
+            btnMenos.disabled = true;
+            btnMenos.setAttribute('aria-label', `Diminuir ${item.sabor}`);
+
+            const spanQtd = document.createElement('span');
+            spanQtd.className = 'qtd-numero';
+            spanQtd.id = `qtd-${indice}`;
+            spanQtd.textContent = '0';
+
+            const btnMais = document.createElement('button');
+            btnMais.type = 'button';
+            btnMais.className = 'btn-qtd';
+            btnMais.id = `btn-mais-${indice}`;
+            btnMais.textContent = '+';
+            btnMais.disabled = item.estoque <= 0;
+            btnMais.setAttribute('aria-label', `Adicionar ${item.sabor}`);
+
+            configurarEventosBotao(btnMenos, indice, -1);
+            configurarEventosBotao(btnMais, indice, 1);
+
+            controlesDiv.appendChild(btnMenos);
+            controlesDiv.appendChild(spanQtd);
+            controlesDiv.appendChild(btnMais);
+
+            card.appendChild(infoDiv);
+            card.appendChild(controlesDiv);
+
+            return card;
+        }
+
+        // Carrega os itens nas respectivas abas de preço
+        function carregarCardapio() {
+            const container150 = document.getElementById('lista-150');
+            const container100 = document.getElementById('lista-100');
+
+            container150.innerHTML = '';
+            container100.innerHTML = '';
+
+            cardapioOrdenado.forEach((item, indice) => {
+                const cardElement = criarCardHTML(item, indice);
+
+                if (Number(item.preco) === 1.50) {
+                    container150.appendChild(cardElement);
+                } else if (Number(item.preco) === 1.00) {
+                    container100.appendChild(cardElement);
+                }
+            });
+        }
+
+        // Altera a quantidade respeitando o mínimo (0) e o máximo (estoque)
+        function alterarQuantidade(indice, mudanca) {
+            const item = cardapioOrdenado[indice];
+            const novaQtd = quantidades[indice] + mudanca;
+
+            if (novaQtd < 0 || novaQtd > item.estoque) {
+                return false;
+            }
+
+            quantidades[indice] = novaQtd;
+            document.getElementById(`qtd-${indice}`).textContent = novaQtd;
+
+            // Atualiza estado visual dos botões (sem exibir o estoque na tela)
+            document.getElementById(`btn-menos-${indice}`).disabled = (novaQtd === 0);
+            document.getElementById(`btn-mais-${indice}`).disabled = (novaQtd >= item.estoque);
+
+            atualizarResumo();
+            return true;
+        }
+
+        // Atualiza o rodapé com o total de itens e valor em R$
+        function atualizarResumo() {
+            let totalItens = 0;
+            let valorTotal = 0;
+
+            cardapioOrdenado.forEach((item, indice) => {
+                const qtd = quantidades[indice];
+                if (qtd > 0) {
+                    totalItens += qtd;
+                    valorTotal += qtd * item.preco;
+                }
+            });
+
+            document.getElementById('total-itens').textContent =
+                totalItens === 1 ? '1 item selecionado' : `${totalItens} itens selecionados`;
+            document.getElementById('valor-total').textContent = formatarMoedaPagina(valorTotal);
+
+            document.getElementById('btn-concluir').disabled = (totalItens === 0);
+        }
+
+        // Monta a mensagem em texto simples (sem negrito e com RS) e abre o WhatsApp
+        function enviarPedido() {
+            let mensagem = "Olá! Gostaria de fazer o seguinte pedido na Assim Seja Dindim:\n\n";
+            let valorTotal = 0;
+
+            cardapioOrdenado.forEach((item, indice) => {
+                const qtd = quantidades[indice];
+                if (qtd > 0) {
+                    const subtotal = qtd * item.preco;
+                    valorTotal += subtotal;
+                    mensagem += `${qtd}x ${item.sabor} - ${formatarMoedaWhatsApp(subtotal)}\n`;
+                }
+            });
+
+            mensagem += `\nTotal do Pedido: ${formatarMoedaWhatsApp(valorTotal)}`;
+
+            const textoCodificado = encodeURIComponent(mensagem);
+            const urlWhatsApp = `https://wa.me/${MEU_WHATSAPP}?text=${textoCodificado}`;
+
+            window.open(urlWhatsApp, '_blank');
+        }
+
+        // Garante que a repetição pare caso o usuário solte o mouse fora do botão
+        window.addEventListener('mouseup', pararContagemContinua);
+        window.addEventListener('blur', pararContagemContinua);
+
+        // Inicializa a página
+        aplicarCorAleatoriaCabecalho();
+        carregarCardapio();
+    </script>
+</body>
+</html>
