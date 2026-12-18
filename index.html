@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assim Seja Dindim</title>
     <style>
-        /* Reset e configurações globais */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -17,10 +16,9 @@
         body {
             background-color: #f4f7f6;
             color: #333;
-            padding-bottom: 105px; /* Espaço para a barra fixa inferior */
+            padding-bottom: 105px;
         }
 
-        /* Cabeçalho com gradiente dinâmico */
         header {
             background: linear-gradient(135deg, #ff6b6b, #ff8e53);
             color: white;
@@ -28,17 +26,26 @@
             padding: 26px 15px;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
             text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
-            transition: background 0.3s ease;
+            transition: background 0.3s ease, transform 0.15s ease;
         }
 
         header h1 {
             font-size: 1.9rem;
             letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            display: inline-block;
         }
 
-        /* Container principal responsivo */
+        header h1.carregando-estoque {
+            transform: scale(0.97);
+            opacity: 0.85;
+        }
+
         .main-wrapper {
-            max-width: 850px;
+            max-width: 1360px;
             margin: 25px auto;
             padding: 0 15px;
         }
@@ -53,12 +60,8 @@
             margin-bottom: 15px;
             padding-bottom: 8px;
             border-bottom: 2px solid #e0e6ed;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
-        /* Grade responsiva: 1 coluna no celular, 2 no computador */
         .grid-sabores {
             display: grid;
             grid-template-columns: 1fr;
@@ -71,7 +74,18 @@
             }
         }
 
-        /* Cartão de cada sabor */
+        @media (min-width: 900px) {
+            .grid-sabores {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1150px) {
+            .grid-sabores {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
         .card {
             background: white;
             border-radius: 12px;
@@ -79,8 +93,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-            transition: transform 0.1s ease, box-shadow 0.15s ease;
+            transition: box-shadow 0.15s ease;
         }
 
         .card:hover {
@@ -88,28 +103,26 @@
         }
 
         .info-sabor h3 {
-            font-size: 1.12rem;
+            font-size: 1.1rem;
             color: #2c3e50;
-            margin-bottom: 4px;
         }
 
-        /* Estilo elegante para o tipo do dindim (Tradicional, Fruta, Polpa...) */
         .info-sabor .tipo {
             display: inline-block;
+            margin-top: 4px;
             font-size: 0.85rem;
             font-weight: 600;
             color: #64748b;
             background-color: #f1f5f9;
             padding: 3px 10px;
             border-radius: 999px;
-            letter-spacing: 0.2px;
         }
 
-        /* Controles de quantidade */
         .controles {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            flex-shrink: 0;
         }
 
         .btn-qtd {
@@ -140,7 +153,6 @@
             color: #475569;
         }
 
-        /* Estado visual sutil quando atinge o limite do estoque ou zero */
         .btn-qtd:disabled {
             opacity: 0.45;
             cursor: not-allowed;
@@ -155,7 +167,6 @@
             user-select: none;
         }
 
-        /* Barra inferior fixa */
         .barra-finalizar {
             position: fixed;
             bottom: 0;
@@ -194,9 +205,6 @@
             font-size: 1rem;
             font-weight: bold;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
             box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
             transition: background-color 0.15s ease, transform 0.1s ease;
         }
@@ -219,20 +227,18 @@
 <body>
 
     <header id="cabecalho">
-        <h1>Assim Seja Dindim</h1>
+        <h1 id="titulo-principal">Assim Seja Dindim</h1>
     </header>
 
-    <main class="main-wrapper">
-        <!-- Bloco 1: Dindins de R$ 1,50 (130g) -->
+    <main class="main-wrapper" id="conteudo-principal">
         <section class="secao-categoria">
-            <h2 class="titulo-categoria">Dindim R$ 1,50 - 130g</h2>
-            <div class="grid-sabores" id="lista-150"></div>
+            <h2 class="titulo-categoria">Dindim R$ 1,00</h2>
+            <div class="grid-sabores" id="lista-dindim"></div>
         </section>
 
-        <!-- Bloco 2: Dindins de R$ 1,00 (90g) -->
-        <section class="secao-categoria">
-            <h2 class="titulo-categoria">Dindim R$ 1,00 - 90g</h2>
-            <div class="grid-sabores" id="lista-100"></div>
+        <section class="secao-categoria" id="secao-geladinho">
+            <h2 class="titulo-categoria">Geladinho R$ 0,50</h2>
+            <div class="grid-sabores" id="lista-geladinho"></div>
         </section>
     </main>
 
@@ -248,131 +254,111 @@
 
     <script>
         // =====================================================================
-        // --- CONFIGURAÇÕES (EDITE APENAS AQUI OS SEUS DADOS E SABORES) ---
+        // --- CONFIGURAÇÕES ---
         // =====================================================================
 
-        // Número do WhatsApp com DDI (55) + DDD (85) + Número
         const MEU_WHATSAPP = "5585996539211";
+        const PRECO_DINDIM = 1.00;
+        const PRECO_GELADINHO = 0.50;
 
-        // Lista simplificada de sabores (lembre-se sempre da vírgula após cada linha):
         const cardapio = [
-            { sabor: "Azul", preco: 1.00, tipo: "Tradicional", estoque: 7 },
-            { sabor: "Banana", preco: 1.00, tipo: "Tradicional", estoque: 2 },
-            { sabor: "Chiclete", preco: 1.00, tipo: "Tradicional", estoque: 6 },
-            { sabor: "Chocolate", preco: 1.00, tipo: "Tradicional", estoque: 6 },
-            { sabor: "Chocolate Branco", preco: 1.00, tipo: "Tradicional", estoque: 15 },
-            { sabor: "Graviola", preco: 1.00, tipo: "Tradicional", estoque: 18 },
-            { sabor: "Leitinho", preco: 1.00, tipo: "Tradicional", estoque: 16 },
-            { sabor: "Maracujá", preco: 1.00, tipo: "Tradicional", estoque: 18 },
-            { sabor: "Milho", preco: 1.00, tipo: "Tradicional", estoque: 12 },
-            { sabor: "Morango", preco: 1.00, tipo: "Tradicional", estoque: 7 },
-            { sabor: "Uva", preco: 1.00, tipo: "Tradicional", estoque: 15 },
-            { sabor: "Verde", preco: 1.00, tipo: "Tradicional", estoque: 13 },
-            { sabor: "Amendoim", preco: 1.50, tipo: "Amendoim", estoque: 8 },
-            { sabor: "Banana com Farinha Láctea", preco: 1.50, tipo: "Farinha Láctea", estoque: 2 },
-            { sabor: "Caju", preco: 1.50, tipo: "Polpa", estoque: 11 },
-            { sabor: "Castanha", preco: 1.50, tipo: "Castanha", estoque: 6 },
-            { sabor: "Goiaba", preco: 1.50, tipo: "Polpa", estoque: 11 },
-            { sabor: "Manga", preco: 1.50, tipo: "Polpa", estoque: 12 }
+            { sabor: "Azul", tipo: "Tradicional", estoque: 7 },
+            { sabor: "Banana", tipo: "Tradicional", estoque: 2 },
+            { sabor: "Chiclete", tipo: "Tradicional", estoque: 6 },
+            { sabor: "Chocolate", tipo: "Tradicional", estoque: 6 },
+            { sabor: "Chocolate Branco", tipo: "Tradicional", estoque: 15 },
+            { sabor: "Graviola", tipo: "Tradicional", estoque: 18 },
+            { sabor: "Leitinho", tipo: "Tradicional", estoque: 16 },
+            { sabor: "Maracujá", tipo: "Tradicional", estoque: 18 },
+            { sabor: "Milho", tipo: "Tradicional", estoque: 12 },
+            { sabor: "Morango", tipo: "Tradicional", estoque: 7 },
+            { sabor: "Uva", tipo: "Tradicional", estoque: 15 },
+            { sabor: "Verde", tipo: "Tradicional", estoque: 13 },
+            { sabor: "Amendoim", tipo: "Amendoim", estoque: 8 },
+            { sabor: "Banana com Farinha Láctea", tipo: "Farinha Láctea", estoque: 2 },
+            { sabor: "Caju", tipo: "Polpa", estoque: 11 },
+            { sabor: "Castanha", tipo: "Castanha", estoque: 6 },
+            { sabor: "Goiaba", tipo: "Polpa", estoque: 11 },
+            { sabor: "Manga", tipo: "Polpa", estoque: 12 }
         ];
 
+        const geladinhos = [{ estoque: 40 }];
+
         // =====================================================================
-        // --- LÓGICA DO SISTEMA (NÃO PRECISA ALTERAR) ---
+        // --- LÓGICA DO SISTEMA ---
         // =====================================================================
 
-        // Ordena o cardápio em ordem alfabética (respeitando acentos em português)
-        const cardapioOrdenado = [...cardapio].sort((a, b) =>
-            a.sabor.localeCompare(b.sabor, 'pt-BR')
-        );
+        const dindinsDisponiveis = cardapio
+            .filter(item => Number(item.estoque) > 0)
+            .sort((a, b) => a.sabor.localeCompare(b.sabor, 'pt-BR'));
 
-        // Array paralelo com a quantidade selecionada de cada item ordenado
-        const quantidades = new Array(cardapioOrdenado.length).fill(0);
+        const geladinhosDisponiveis = geladinhos
+            .filter(item => Number(item.estoque) > 0);
 
-        // Variáveis de controle para o clique contínuo (pressionar e segurar)
+        const catalogo = [
+            ...dindinsDisponiveis.map(item => ({
+                nome: item.sabor,
+                tipo: item.tipo,
+                preco: PRECO_DINDIM,
+                estoque: Number(item.estoque),
+                qtd: 0
+            })),
+            ...geladinhosDisponiveis.map(item => ({
+                nome: "Variados",
+                tipo: "",
+                preco: PRECO_GELADINHO,
+                estoque: Number(item.estoque),
+                qtd: 0
+            }))
+        ];
+
         let holdDelayTimer = null;
         let holdIntervalTimer = null;
+        let estoqueTituloTimer = null;
 
-        // Gera duas cores vibrantes aleatórias para o gradiente do cabeçalho
         function aplicarCorAleatoriaCabecalho() {
             const matiz1 = Math.floor(Math.random() * 360);
             const matiz2 = (matiz1 + 45) % 360;
-
-            const cor1 = `hsl(${matiz1}, 80%, 48%)`;
-            const cor2 = `hsl(${matiz2}, 80%, 45%)`;
-
             document.getElementById('cabecalho').style.background =
-                `linear-gradient(135deg, ${cor1}, ${cor2})`;
+                `linear-gradient(135deg, hsl(${matiz1}, 80%, 48%), hsl(${matiz2}, 80%, 45%))`;
         }
 
-        // Formata número para exibição na página (R$ 0,00)
-        function formatarMoedaPagina(valor) {
-            return valor.toLocaleString('pt-BR', {
-                style: 'currency',
-                currency: 'BRL'
-            });
-        }
+        const formatarBRL = valor =>
+            valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-        // Formata número para mensagem do WhatsApp sem o cifrão $ (RS 0,00)
-        function formatarMoedaWhatsApp(valor) {
-            const numero = valor.toLocaleString('pt-BR', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-            return `RS ${numero}`;
-        }
+        const formatarWhatsApp = valor =>
+            `RS ${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-        // Para qualquer repetição automática ao soltar o botão
         function pararContagemContinua() {
-            if (holdDelayTimer) {
-                clearTimeout(holdDelayTimer);
-                holdDelayTimer = null;
-            }
-            if (holdIntervalTimer) {
-                clearInterval(holdIntervalTimer);
-                holdIntervalTimer = null;
-            }
+            clearTimeout(holdDelayTimer);
+            clearInterval(holdIntervalTimer);
+            holdDelayTimer = null;
+            holdIntervalTimer = null;
         }
 
-        // Inicia clique único + repetição contínua ao segurar o botão
-        function iniciarContagemContinua(indice, mudanca) {
-            pararContagemContinua();
+        function configurarBotao(botao, indice, mudanca) {
+            const iniciar = () => {
+                pararContagemContinua();
+                if (!alterarQuantidade(indice, mudanca)) return;
+                holdDelayTimer = setTimeout(() => {
+                    holdIntervalTimer = setInterval(() => {
+                        if (!alterarQuantidade(indice, mudanca)) pararContagemContinua();
+                    }, 100);
+                }, 350);
+            };
 
-            // Executa imediatamente no primeiro toque/clique
-            const conseguiuAlterar = alterarQuantidade(indice, mudanca);
-            if (!conseguiuAlterar) return;
-
-            // Aguarda 350ms e começa a incrementar/decrementar a cada 100ms
-            holdDelayTimer = setTimeout(() => {
-                holdIntervalTimer = setInterval(() => {
-                    const continuou = alterarQuantidade(indice, mudanca);
-                    // Se atingiu o estoque ou 0, pausa automaticamente
-                    if (!continuou) {
-                        pararContagemContinua();
-                    }
-                }, 100);
-            }, 350);
-        }
-
-        // Configura eventos de mouse e toque para segurar os botões - e +
-        function configurarEventosBotao(botao, indice, mudanca) {
-            // Mouse (computador)
-            botao.addEventListener('mousedown', (e) => {
-                if (e.button !== 0) return; // Apenas botão esquerdo
-                iniciarContagemContinua(indice, mudanca);
-            });
+            botao.addEventListener('mousedown', e => e.button === 0 && iniciar());
             botao.addEventListener('mouseup', pararContagemContinua);
             botao.addEventListener('mouseleave', pararContagemContinua);
 
-            // Touch (celular/tablet)
-            botao.addEventListener('touchstart', (e) => {
-                e.preventDefault(); // Evita disparar mouse events duplicados ou zoom
-                iniciarContagemContinua(indice, mudanca);
+            botao.addEventListener('touchstart', e => {
+                e.preventDefault();
+                iniciar();
             }, { passive: false });
             botao.addEventListener('touchend', pararContagemContinua);
             botao.addEventListener('touchcancel', pararContagemContinua);
 
-            // Suporte de acessibilidade via teclado (Enter ou Espaço)
-            botao.addEventListener('keydown', (e) => {
+            botao.addEventListener('keydown', e => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     alterarQuantidade(indice, mudanca);
@@ -380,26 +366,26 @@
             });
         }
 
-        // Cria o elemento HTML de cada card de sabor
-        function criarCardHTML(item, indice) {
+        function criarCard(item, indice) {
             const card = document.createElement('div');
             card.className = 'card';
 
-            const infoDiv = document.createElement('div');
-            infoDiv.className = 'info-sabor';
+            const info = document.createElement('div');
+            info.className = 'info-sabor';
 
             const titulo = document.createElement('h3');
-            titulo.textContent = item.sabor;
+            titulo.textContent = item.nome;
+            info.appendChild(titulo);
 
-            const badgeTipo = document.createElement('span');
-            badgeTipo.className = 'tipo';
-            badgeTipo.textContent = item.tipo;
+            if (item.tipo) {
+                const badge = document.createElement('span');
+                badge.className = 'tipo';
+                badge.textContent = item.tipo;
+                info.appendChild(badge);
+            }
 
-            infoDiv.appendChild(titulo);
-            infoDiv.appendChild(badgeTipo);
-
-            const controlesDiv = document.createElement('div');
-            controlesDiv.className = 'controles';
+            const controles = document.createElement('div');
+            controles.className = 'controles';
 
             const btnMenos = document.createElement('button');
             btnMenos.type = 'button';
@@ -407,7 +393,7 @@
             btnMenos.id = `btn-menos-${indice}`;
             btnMenos.textContent = '-';
             btnMenos.disabled = true;
-            btnMenos.setAttribute('aria-label', `Diminuir ${item.sabor}`);
+            btnMenos.setAttribute('aria-label', `Diminuir ${item.nome}`);
 
             const spanQtd = document.createElement('span');
             spanQtd.className = 'qtd-numero';
@@ -420,109 +406,141 @@
             btnMais.id = `btn-mais-${indice}`;
             btnMais.textContent = '+';
             btnMais.disabled = item.estoque <= 0;
-            btnMais.setAttribute('aria-label', `Adicionar ${item.sabor}`);
+            btnMais.setAttribute('aria-label', `Adicionar ${item.nome}`);
 
-            configurarEventosBotao(btnMenos, indice, -1);
-            configurarEventosBotao(btnMais, indice, 1);
+            configurarBotao(btnMenos, indice, -1);
+            configurarBotao(btnMais, indice, 1);
 
-            controlesDiv.appendChild(btnMenos);
-            controlesDiv.appendChild(spanQtd);
-            controlesDiv.appendChild(btnMais);
-
-            card.appendChild(infoDiv);
-            card.appendChild(controlesDiv);
-
+            controles.append(btnMenos, spanQtd, btnMais);
+            card.append(info, controles);
             return card;
         }
 
-        // Carrega os itens nas respectivas abas de preço
-        function carregarCardapio() {
-            const container150 = document.getElementById('lista-150');
-            const container100 = document.getElementById('lista-100');
+        function renderizarCatalogo() {
+            const listaDindim = document.getElementById('lista-dindim');
+            const secaoGeladinho = document.getElementById('secao-geladinho');
+            const listaGeladinho = document.getElementById('lista-geladinho');
 
-            container150.innerHTML = '';
-            container100.innerHTML = '';
+            listaDindim.innerHTML = '';
 
-            cardapioOrdenado.forEach((item, indice) => {
-                const cardElement = criarCardHTML(item, indice);
+            if (geladinhosDisponiveis.length === 0) {
+                secaoGeladinho.remove();
+            } else {
+                listaGeladinho.innerHTML = '';
+            }
 
-                if (Number(item.preco) === 1.50) {
-                    container150.appendChild(cardElement);
-                } else if (Number(item.preco) === 1.00) {
-                    container100.appendChild(cardElement);
+            catalogo.forEach((item, indice) => {
+                if (item.preco === PRECO_GELADINHO) {
+                    listaGeladinho.appendChild(criarCard(item, indice));
+                } else {
+                    listaDindim.appendChild(criarCard(item, indice));
                 }
             });
         }
 
-        // Altera a quantidade respeitando o mínimo (0) e o máximo (estoque)
+        function sincronizarCardUI(indice) {
+            const item = catalogo[indice];
+            document.getElementById(`qtd-${indice}`).textContent = item.qtd;
+            document.getElementById(`btn-menos-${indice}`).disabled = item.qtd === 0;
+            document.getElementById(`btn-mais-${indice}`).disabled = item.qtd >= item.estoque;
+        }
+
         function alterarQuantidade(indice, mudanca) {
-            const item = cardapioOrdenado[indice];
-            const novaQtd = quantidades[indice] + mudanca;
+            const item = catalogo[indice];
+            const novaQtd = item.qtd + mudanca;
 
-            if (novaQtd < 0 || novaQtd > item.estoque) {
-                return false;
-            }
+            if (novaQtd < 0 || novaQtd > item.estoque) return false;
 
-            quantidades[indice] = novaQtd;
-            document.getElementById(`qtd-${indice}`).textContent = novaQtd;
-
-            // Atualiza estado visual dos botões (sem exibir o estoque na tela)
-            document.getElementById(`btn-menos-${indice}`).disabled = (novaQtd === 0);
-            document.getElementById(`btn-mais-${indice}`).disabled = (novaQtd >= item.estoque);
-
+            item.qtd = novaQtd;
+            sincronizarCardUI(indice);
             atualizarResumo();
             return true;
         }
 
-        // Atualiza o rodapé com o total de itens e valor em R$
+        function preencherTodoEstoque() {
+            catalogo.forEach((item, indice) => {
+                item.qtd = item.estoque;
+                sincronizarCardUI(indice);
+            });
+            atualizarResumo();
+
+            const titulo = document.getElementById('titulo-principal');
+            clearTimeout(estoqueTituloTimer);
+            titulo.textContent = 'Estoque Total Adicionado!';
+            estoqueTituloTimer = setTimeout(() => {
+                titulo.textContent = 'Assim Seja Dindim';
+            }, 1400);
+        }
+
+        function configurarAtalhoEstoqueTitulo() {
+            const titulo = document.getElementById('titulo-principal');
+            let timerSegurar = null;
+
+            const iniciar = () => {
+                clearTimeout(timerSegurar);
+                titulo.classList.add('carregando-estoque');
+                timerSegurar = setTimeout(() => {
+                    titulo.classList.remove('carregando-estoque');
+                    preencherTodoEstoque();
+                }, 2000);
+            };
+
+            const cancelar = () => {
+                clearTimeout(timerSegurar);
+                timerSegurar = null;
+                titulo.classList.remove('carregando-estoque');
+            };
+
+            titulo.addEventListener('mousedown', e => e.button === 0 && iniciar());
+            titulo.addEventListener('mouseup', cancelar);
+            titulo.addEventListener('mouseleave', cancelar);
+
+            titulo.addEventListener('touchstart', e => {
+                e.preventDefault();
+                iniciar();
+            }, { passive: false });
+            titulo.addEventListener('touchend', cancelar);
+            titulo.addEventListener('touchcancel', cancelar);
+        }
+
         function atualizarResumo() {
             let totalItens = 0;
             let valorTotal = 0;
 
-            cardapioOrdenado.forEach((item, indice) => {
-                const qtd = quantidades[indice];
-                if (qtd > 0) {
-                    totalItens += qtd;
-                    valorTotal += qtd * item.preco;
-                }
+            catalogo.forEach(item => {
+                totalItens += item.qtd;
+                valorTotal += item.qtd * item.preco;
             });
 
             document.getElementById('total-itens').textContent =
                 totalItens === 1 ? '1 item selecionado' : `${totalItens} itens selecionados`;
-            document.getElementById('valor-total').textContent = formatarMoedaPagina(valorTotal);
-
-            document.getElementById('btn-concluir').disabled = (totalItens === 0);
+            document.getElementById('valor-total').textContent = formatarBRL(valorTotal);
+            document.getElementById('btn-concluir').disabled = totalItens === 0;
         }
 
-        // Monta a mensagem em texto simples (sem negrito e com RS) e abre o WhatsApp
         function enviarPedido() {
             let mensagem = "Olá! Gostaria de fazer o seguinte pedido na Assim Seja Dindim:\n\n";
             let valorTotal = 0;
 
-            cardapioOrdenado.forEach((item, indice) => {
-                const qtd = quantidades[indice];
-                if (qtd > 0) {
-                    const subtotal = qtd * item.preco;
-                    valorTotal += subtotal;
-                    mensagem += `${qtd}x ${item.sabor} - ${formatarMoedaWhatsApp(subtotal)}\n`;
-                }
+            catalogo.forEach(item => {
+                if (item.qtd <= 0) return;
+                const subtotal = item.qtd * item.preco;
+                valorTotal += subtotal;
+                const rotulo = item.preco === PRECO_GELADINHO ? `Geladinho (${item.nome})` : item.nome;
+                mensagem += `${item.qtd}x ${rotulo} - ${formatarWhatsApp(subtotal)}\n`;
             });
 
-            mensagem += `\nTotal do Pedido: ${formatarMoedaWhatsApp(valorTotal)}`;
-
-            const textoCodificado = encodeURIComponent(mensagem);
-            const urlWhatsApp = `https://wa.me/${MEU_WHATSAPP}?text=${textoCodificado}`;
-
-            window.open(urlWhatsApp, '_blank');
+            mensagem += `\nTotal do Pedido: ${formatarWhatsApp(valorTotal)}`;
+            const url = `https://wa.me/${MEU_WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
+            window.open(url, '_blank');
         }
 
-        // Garante que a repetição pare caso o usuário solte o mouse fora do botão
         window.addEventListener('mouseup', pararContagemContinua);
         window.addEventListener('blur', pararContagemContinua);
 
-        // Inicializa a página
         aplicarCorAleatoriaCabecalho();
-        carregarCardapio();
+        renderizarCatalogo();
+        configurarAtalhoEstoqueTitulo();
     </script>
 </body>
 </html>
