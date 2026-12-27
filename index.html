@@ -243,6 +243,11 @@
             <div class="grid-sabores" id="lista-dindim"></div>
         </section>
 
+        <section class="secao-categoria" id="secao-gourmet">
+            <h2 class="titulo-categoria">Dindim Gourmet R$ 3,50</h2>
+            <div class="grid-sabores" id="lista-gourmet"></div>
+        </section>
+
         <section class="secao-categoria" id="secao-batidinha">
             <h2 class="titulo-categoria">Batidinha R$ 2,00</h2>
             <div class="grid-sabores" id="lista-batidinha"></div>
@@ -271,6 +276,7 @@
 
         const MEU_WHATSAPP = "5585996539211";
         const PRECO_DINDIM = 1.00;
+        const PRECO_GOURMET = 3.50;
         const PRECO_BATIDINHA = 2.00;
         const PRECO_SORVETE = 5.00;
 
@@ -293,6 +299,10 @@
             { sabor: "Morango", tipo: "Tradicional", estoque: 11 },
             { sabor: "Uva", tipo: "Tradicional", estoque: 13 },
             { sabor: "Verde", tipo: "Tradicional", estoque: 8 }
+        ];
+
+        const dindinsGourmet = [
+            { sabor: "Chocolate Branco com Flocos", estoque: 5 }
         ];
 
         const batidinhas = [
@@ -323,6 +333,7 @@
 
         const catalogo = [
             ...prepararCategoria(cardapio, PRECO_DINDIM, "Dindim"),
+            ...prepararCategoria(dindinsGourmet, PRECO_GOURMET, "Dindim Gourmet"),
             ...prepararCategoria(batidinhas, PRECO_BATIDINHA, "Batidinha"),
             ...prepararCategoria(sorvetes, PRECO_SORVETE, "Sorvete 500g")
         ];
@@ -434,6 +445,7 @@
         function renderizarCatalogo() {
             const secoes = [
                 { preco: PRECO_DINDIM, secaoId: 'secao-dindim', listaId: 'lista-dindim' },
+                { preco: PRECO_GOURMET, secaoId: 'secao-gourmet', listaId: 'lista-gourmet' },
                 { preco: PRECO_BATIDINHA, secaoId: 'secao-batidinha', listaId: 'lista-batidinha' },
                 { preco: PRECO_SORVETE, secaoId: 'secao-sorvete', listaId: 'lista-sorvete' }
             ];
